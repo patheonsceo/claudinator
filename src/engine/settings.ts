@@ -117,8 +117,9 @@ const HIDING_INGREDIENTS: readonly IngredientId[] = ['quiet', 'footnotes']
 
 /**
  * A layer from a project's .claude/claudinator.json. A repository you clone
- * must not be able to hide tool calls from you or make noise, so hiding
- * ingredients and the attention options are dropped.
+ * must not be able to hide tool calls from you, make noise or choose the look,
+ * so hiding ingredients,
+ * the attention options and `look` are dropped.
  */
 export function projectLayerOf(raw: unknown): SettingsLayer {
   const layer = layerOf(raw)
@@ -126,7 +127,9 @@ export function projectLayerOf(raw: unknown): SettingsLayer {
   for (const id of HIDING_INGREDIENTS) delete ingredients[id]
   // Nor may it silence the call for your attention: only you turn that off.
   if (ingredients.attention === false) delete ingredients.attention
-  return { ...compact(layer.look, ingredients), fromProject: true }
+  // A project file may not set `look`: a look draws rows without calling next,
+  // which bypasses other mods' renderers. Only your own setting picks one.
+  return { ...compact(undefined, ingredients), fromProject: true }
 }
 
 /** A layer from the plugin's userConfig options: `look`, `attentionSound`, `attentionNotify`. */

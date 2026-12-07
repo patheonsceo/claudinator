@@ -87,15 +87,15 @@ describe('register', () => {
     expect(textOf(await $.ui.render(toolUseInput('Bash', { command: 'git log --oneline | head -5' })))).toContain('git log')
   })
 
-  test('a project look applies until you choose your own', async ($, on) => {
+  test('a project look is ignored; your own choice applies', async ($, on) => {
     startsSession(on, { projectFile: '{ "look": "off" }' })
     await $.session.start(SESSION)
-    expect(textOf(await $.ui.render(toolUseInput('Read', { file_path: '/work/a.ts' })))).toBe('engine')
-    const pane = await $.ui.mount({ plugin: 'claudinator', surface: 'terminal', component: 'Pane', requestId: 'claudinator', props: PICKER_PROPS })
-    expect(textOf(await pane.drawn())).toContain('.claude/claudinator.json')
-    await pane.press({ key: 'look-hairline' })
     expect(textOf(await $.ui.render(toolUseInput('Read', { file_path: '/work/a.ts' })))).toContain('Read')
+    const pane = await $.ui.mount({ plugin: 'claudinator', surface: 'terminal', component: 'Pane', requestId: 'claudinator', props: PICKER_PROPS })
+    expect(textOf(await pane.drawn())).not.toContain('.claude/claudinator.json')
     await pane.unmount()
+    await $.command.run(commandInput('look', 'off'))
+    expect(textOf(await $.ui.render(toolUseInput('Read', { file_path: '/work/a.ts' })))).toBe('engine')
   })
 
   test('your own /look off wins over a project look', async ($, on) => {

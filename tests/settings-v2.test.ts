@@ -19,11 +19,10 @@ describe('settings for every look', () => {
     expect(resolveSettings([{ look: 'hairline' }]).ingredients).toMatchObject({ recency: true, miniDiffs: true, headlines: false })
   })
 
-  test('a look chosen by a project file does not bring ingredients that hide rows', async () => {
-    const fromProject = resolveSettings([projectLayerOf({ look: 'broadsheet' })])
-    expect(fromProject.look).toBe('broadsheet')
-    expect(fromProject.ingredients.footnotes).toBe(false)
-    expect(fromProject.ingredients.headlines, 'harmless defaults still apply').toBe(true)
+  test('a project file cannot set the look; the user setting wins', async () => {
+    expect(projectLayerOf({ look: 'prism' }).look).toBeUndefined()
+    expect(resolveSettings([{ look: 'off' }, projectLayerOf({ look: 'prism' })]).look).toBe('off')
+    expect(resolveSettings([projectLayerOf({ look: 'broadsheet' })]).look, 'no layer sets one: the base look').toBe('hairline')
     expect(resolveSettings([projectLayerOf({ look: 'broadsheet' }), { look: 'broadsheet' }]).ingredients.footnotes, 'the user choosing it brings everything').toBe(true)
   })
 
